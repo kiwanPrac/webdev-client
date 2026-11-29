@@ -1,19 +1,31 @@
 "use client";
 
+import { useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { FaPlus, FaSearch } from "react-icons/fa";
 import AssignmentItem from "./AssignmentItem";
 import { useAssignmentsStore } from "../../../store/assignmentsStore";
+import * as client from "../../client";
 
 export default function Assignments() {
   const { cid } = useParams<{ cid: string }>();
   const router = useRouter();
 
   const assignments = useAssignmentsStore((state) => state.assignments);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
+  const deleteAssignment = useAssignmentsStore((state) => state.deleteAssignment);
 
-  const courseAssignments = assignments.filter(
-    (assignment) => assignment.course === cid
-  );
+  useEffect(() => {
+    const load = async () => {
+      setAssignments(await client.findAssignmentsForCourse(cid));
+    };
+    load();
+  }, [cid]);
+
+  const onDeleteAssignment = async (assignmentId: string) => {
+    await client.deleteAssignment(assignmentId);
+    deleteAssignment(assignmentId);
+  };
 
   return (
     <div id="wd-assignments">
@@ -63,13 +75,14 @@ export default function Assignments() {
       </h3>
 
       <ul id="wd-assignment-list" className="m-0 list-none p-0">
-        {courseAssignments.map((assignment) => (
+        {assignments.map((assignment) => (
           <AssignmentItem
             key={assignment._id}
             cid={cid}
             aid={assignment._id}
             title={assignment.title}
             details={`Multiple Modules | Not available until ${assignment.available} | Due ${assignment.due} | ${assignment.points} pts`}
+            onDeleteAssignment={onDeleteAssignment}
           />
         ))}
       </ul>

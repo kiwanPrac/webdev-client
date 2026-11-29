@@ -1,34 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   useAssignmentsStore,
   type Assignment,
 } from "../../../../store/assignmentsStore";
+import * as client from "../../../client";
 
 export default function AssignmentEditor() {
   const { cid, aid } = useParams<{ cid: string; aid: string }>();
   const router = useRouter();
 
-  const assignments = useAssignmentsStore((state) => state.assignments);
+  const setAssignments = useAssignmentsStore((state) => state.setAssignments);
   const addAssignment = useAssignmentsStore((state) => state.addAssignment);
   const updateAssignment = useAssignmentsStore((state) => state.updateAssignment);
 
-  const existingAssignment = assignments.find(
-    (a) => a._id === aid && a.course === cid
-  );
-
-  const [assignment, setAssignment] = useState<Assignment>(() => ({
-    _id: existingAssignment?._id ?? "",
-    title: existingAssignment?.title ?? "",
+  const [assignment, setAssignment] = useState<Assignment>({
+    _id: "",
+    title: "",
     course: cid,
-    description: existingAssignment?.description ?? "",
-    points: existingAssignment?.points ?? 100,
-    due: existingAssignment?.due ?? "",
-    available: existingAssignment?.available ?? "",
-    availableUntil: existingAssignment?.availableUntil ?? "",
-  }));
+    description: "",
+    points: 100,
+    due: "",
+    available: "",
+    availableUntil: "",
+  });
+
+  useEffect(() => {
+    const load = async () => {
+      const assignments: Assignment[] =
+        await client.findAssignmentsForCourse(cid);
+
+      setAssignments(assignments);
+
+      if (aid !== "new") {
+        const existingAssignment = assignments.find(
+          (a) => a._id === aid && a.course === cid
+        );
+
+        if (existingAssignment) {
+          setAssignment(existingAssignment);
+        }
+      }
+    };
+
+    load();
+  }, [cid, aid]);
 
   const [assignmentGroup, setAssignmentGroup] = useState("ASSIGNMENTS");
   const [displayGradeAs, setDisplayGradeAs] = useState("Percentage");
@@ -36,11 +54,11 @@ export default function AssignmentEditor() {
   const [assignTo, setAssignTo] = useState("");
   const [sampleNotes, setSampleNotes] = useState("");
 
-  const saveAssignment = () => {
+  const saveAssignment = async () => {
     if (!assignment.title.trim()) return;
 
     if (aid === "new") {
-      addAssignment({
+      const created = await client.createAssignmentForCourse(cid, {
         title: assignment.title,
         course: cid,
         description: assignment.description,
@@ -49,12 +67,11 @@ export default function AssignmentEditor() {
         available: assignment.available,
         availableUntil: assignment.availableUntil,
       });
-    } else if (existingAssignment) {
-      updateAssignment({
-        ...assignment,
-        _id: existingAssignment._id,
-        course: cid,
-      });
+
+      addAssignment(created);
+    } else if (assignment._id === aid) {
+      const saved = await client.updateAssignment(assignment);
+      updateAssignment(saved);
     } else {
       return;
     }

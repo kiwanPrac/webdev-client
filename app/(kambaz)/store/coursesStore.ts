@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import coursesJson from "../database/courses.json";
+import type coursesJson from "../database/courses.json";
 
 export type Course = (typeof coursesJson)[number];
 
@@ -15,24 +15,23 @@ const emptyCourse: Course = {
   credits: 4,
   description: "New Description",
   image: "/images/reactjs.jpg",
-  term: "Fall 2023",
+  term: "Fall 2023", // term is not include so we got error i add this part.
 };
 
 type CoursesStore = {
   courses: Course[];
+  setCourses: (courses: Course[]) => void;
   addCourse: (course: Course) => void;
   deleteCourse: (courseId: string) => void;
   updateCourse: (course: Course) => void;
 };
 
 export const useCoursesStore = create<CoursesStore>((set) => ({
-  courses: coursesJson,
+  courses: [],
+  setCourses: (courses) => set({ courses }),
   addCourse: (course) =>
     set((state) => ({
-      courses: [
-        ...state.courses,
-        { ...emptyCourse, ...course, _id: crypto.randomUUID() },
-      ],
+      courses: [...state.courses, course],
     })),
   deleteCourse: (courseId) =>
     set((state) => ({
