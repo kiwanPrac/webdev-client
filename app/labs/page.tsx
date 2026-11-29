@@ -17,6 +17,26 @@ export default function Labs() {
         </a>
       </p>
 
+      <p>
+        <a
+          href="https://github.com/kiwanPrac/webdev-server"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Node Server GitHub Repository
+        </a>
+      </p>
+
+      <p>
+        <a
+          href="https://webdev-server-g4d4.onrender.com"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Render Server
+        </a>
+      </p>
+
       <ul>
         <li>
           <Link href="/labs/lab1">Lab 1: HTML Examples</Link>
