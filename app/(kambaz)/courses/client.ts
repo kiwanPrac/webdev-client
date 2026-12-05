@@ -22,7 +22,7 @@ export const findMyCourses = async () => {
 
 export const createCourse = async (course: unknown) => {
   const { data } = await axiosWithCredentials.post(
-    `${USERS_API}/current/courses`,
+    COURSES_API,
     course,
   );
   return data;
@@ -114,4 +114,9 @@ export const unenrollFromCourse = async (
     `${USERS_API}/${userId}/courses/${courseId}`
   );
   return data;
+};
+
+export const findUsersForCourse = async (courseId: string) => {
+  const response = await axios.get(`${COURSES_API}/${courseId}/users`);
+  return response.data;
 };

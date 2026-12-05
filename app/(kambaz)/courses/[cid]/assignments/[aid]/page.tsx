@@ -70,8 +70,8 @@ export default function AssignmentEditor() {
 
       addAssignment(created);
     } else if (assignment._id === aid) {
-      const saved = await client.updateAssignment(assignment);
-      updateAssignment(saved);
+      await client.updateAssignment(assignment);
+      updateAssignment(assignment);
     } else {
       return;
     }

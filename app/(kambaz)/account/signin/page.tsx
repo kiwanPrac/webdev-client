@@ -1,78 +1,72 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import * as client from "../client";
 import { useAccountContext } from "../AccountContext";
-import users from "../../database/users.json";
 
 export default function Signin() {
-  const router = useRouter();
+  const [credentials, setCredentials] = useState({
+    username: "",
+    password: "",
+  });
   const { setCurrentUser } = useAccountContext();
+  const router = useRouter();
 
-  const [username, setUsername] = useState("ada");
-  const [password, setPassword] = useState("123");
+  const signin = async () => {
+    const user = await client.signin(credentials);
 
-  const signin = () => {
-    const user = users.find(
-      (user) =>
-        user.username === username &&
-        user.password === password
-    );
+    if (!user) return;
 
-    if (user) {
-      setCurrentUser(user);
-      router.push("/dashboard");
-    } else {
-      alert("Invalid username or password");
-    }
+    setCurrentUser(user);
+    router.push("/dashboard");
   };
 
   return (
     <div id="wd-signin-screen" className="max-w-sm">
       <h1 className="mb-3 text-2xl font-semibold">Sign in</h1>
-
       <input
         placeholder="username"
-        value={username}
-        onChange={(e) => setUsername(e.target.value)}
+        id="wd-username"
+        value={credentials.username}
+        onChange={(e) =>
+          setCredentials({ ...credentials, username: e.target.value })
+        }
         className="wd-username mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
-
       <input
         placeholder="password"
         type="password"
-        value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        id="wd-password"
+        value={credentials.password}
+        onChange={(e) =>
+          setCredentials({ ...credentials, password: e.target.value })
+        }
         className="wd-password mb-2 w-full rounded border border-neutral-300 px-3 py-2"
       />
-
+      <label
+        htmlFor="wd-ai-signin-note"
+        className="mb-1 block text-sm font-medium text-neutral-800"
+      >
+        Sample note
+      </label>
+      <input
+        id="wd-ai-signin-note"
+        placeholder="sample note"
+        className="mb-2 w-full rounded border border-neutral-300 px-3 py-2"
+      />
       <button
-        id="wd-signin-btn"
         type="button"
+        id="wd-signin-btn"
         onClick={signin}
         className="mb-2 block w-full rounded bg-blue-600 px-3 py-2 text-center text-white"
       >
         Sign in
       </button>
-
       <Link id="wd-signup-link" href="/account/signup">
         Sign up
       </Link>
-
-      <div className="mt-4">
-        <label
-          htmlFor="wd-ai-signin-note"
-          className="mb-2 block font-medium"
-        >
-          Sample note
-        </label>
-        <input
-          id="wd-ai-signin-note"
-          placeholder="sample note"
-          className="w-full rounded border border-neutral-300 px-3 py-2"
-        />
-      </div>
     </div>
   );
 }
