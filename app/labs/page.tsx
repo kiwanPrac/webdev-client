@@ -29,7 +29,7 @@ export default function Labs() {
 
       <p>
         <a
-          href="https://webdev-server-g4d4.onrender.com"
+          href="https://webdev-server-1-2f96.onrender.com"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -55,6 +55,11 @@ export default function Labs() {
         <li>
           <Link href="/labs/lab5">
             Lab 5
+          </Link>
+        </li>
+        <li>
+          <Link href="/labs/lab6">
+            Lab 6
           </Link>
         </li>
         <li>
